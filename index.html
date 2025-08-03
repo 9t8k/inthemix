@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Next Show Time – Weekly Uploads</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.1/dist/tailwind.min.css" rel="stylesheet">
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const ukTime = new Date();
+      // Set UK time to Sunday 8 PM
+      const now = new Date();
+      const day = now.getUTCDay();
+      const hours = now.getUTCHours();
+      const minutes = now.getUTCMinutes();
+
+      // Get the next Sunday 8PM UK time
+      let showTime = new Date();
+      showTime.setUTCHours(19, 0, 0, 0); // 8PM UK = 7PM UTC (BST offset)
+      showTime.setUTCDate(now.getUTCDate() + ((7 - day) % 7));
+      if (day === 0 && (hours > 19 || (hours === 19 && minutes > 0))) {
+        showTime.setUTCDate(showTime.getUTCDate() + 7);
+      }
+
+      // Convert to local
+      const localTime = new Date(showTime.toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }));
+
+      const timeString = localTime.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
+      const dateString = localTime.toLocaleDateString([], {
+        weekday: "long",
+        month: "long",
+        day: "numeric"
+      });
+
+      // Time difference
+      const localOffset = -new Date().getTimezoneOffset() / 60;
+      const ukOffset = showTime.getTimezoneOffset() / 60;
+      const diff = localOffset - ukOffset;
+      const diffText = diff === 0
+        ? "You are in the same time zone as the UK."
+        : `You are ${Math.abs(diff)} hour${Math.abs(diff) !== 1 ? "s" : ""} ${diff > 0 ? "ahead" : "behind"} UK time.`;
+
+      document.getElementById("local-time").textContent = `${dateString} at ${timeString}`;
+      document.getElementById("offset").textContent = diffText;
+    });
+  </script>
+</head>
+<body class="bg-white text-gray-900 font-sans flex flex-col items-center justify-center min-h-screen p-4 space-y-10">
+  <div class="text-center space-y-4">
+    <h1 class="text-4xl font-semibold">🕒 Next Show Time</h1>
+    <p class="text-xl">Your local time for the show is:</p>
+    <p id="local-time" class="text-3xl font-bold text-indigo-600">Calculating...</p>
+    <p id="offset" class="text-lg text-gray-600">...</p>
+  </div>
+
+  <div class="w-full max-w-3xl">
+    <h2 class="text-2xl font-semibold mb-4 text-center">📺 Watch Previous Shows</h2>
+    <div class="aspect-w-16 aspect-h-9">
+      <iframe
+        class="w-full h-96 rounded-2xl shadow-lg"
+        src="https://www.youtube.com/embed/videoseries?list=PLBR3IJBEQWKzaarTZViHPz0aI3eHJ6dhi"
+        title="YouTube playlist"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+</body>
+</html>
